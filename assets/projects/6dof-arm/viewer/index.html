@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6-DoF arm | interactive 3D viewer</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#FBF9F3; --panel:#F2EEE3; --ink:#15181D; --soft:#4A4F57; --grid:#DDD6C4; --accent:#F0531C; --on-accent:#15181D; }
+:root[data-theme="dark"] { --bg:#0B2038; --panel:#0F2A47; --ink:#E8EEF5; --soft:#A9BCD0; --grid:#23456a; --accent:#FF7A45; --on-accent:#0F2A47; }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+html, body { height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font:500 11px/1.4 'IBM Plex Mono', ui-monospace, Menlo, monospace; }
+#stage { position:absolute; inset:0 0 46px 0; }
+#stage canvas { display:block; touch-action:none; }
+#bar { position:absolute; left:0; right:0; bottom:0; height:46px; display:flex; align-items:center; gap:6px; padding:0 10px; border-top:1px solid var(--ink); background:var(--panel); overflow-x:auto; }
+#bar .gap { flex:1 0 6px; }
+button { flex:none; font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--ink); padding:6px 9px; cursor:pointer; }
+button:hover, button[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); }
+button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+#read { position:absolute; left:10px; top:10px; pointer-events:none; color:var(--soft); white-space:pre; }
+#read b { color:var(--ink); font-weight:500; }
+#joints { position:absolute; right:10px; top:10px; width:206px; padding:8px 10px; background:var(--panel); border:1px solid var(--ink); }
+#joints label { display:grid; grid-template-columns:22px 1fr 44px; align-items:center; gap:6px; height:25px; }
+#joints input { width:100%; accent-color:var(--accent); }
+#joints output { text-align:right; }
+#msg { position:absolute; inset:0 0 46px 0; display:grid; place-items:center; color:var(--soft); text-align:center; padding:20px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="msg">Loading 3D model…</div>
+<div id="read"></div>
+<div id="joints" hidden></div>
+<div id="bar">
+  <button data-path="circle">Circle</button>
+  <button data-path="square">Square</button>
+  <button data-path="sine">Sine</button>
+  <button data-pose="home">Home</button>
+  <span class="gap"></span>
+  <button id="t-joints" aria-pressed="false">Joints</button>
+  <button id="t-frames" aria-pressed="false">Frames</button>
+  <button id="t-cloud" aria-pressed="false">Workspace</button>
+</div>
+<script>
+  // Shown if the module below never starts (3D library blocked or offline)
+  window.addEventListener('error', () => { if (!window.armReady) document.getElementById('msg').textContent = 'The 3D view could not load. See the gallery images instead.'; }, true);
+</script>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

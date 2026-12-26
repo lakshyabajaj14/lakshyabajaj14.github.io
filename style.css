@@ -1175,6 +1175,22 @@ h3 {
     object-fit: contain;
 }
 
+.project-modal-media iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.project-modal-media.is-viewer {
+    height: min(480px, 62vh);
+}
+
+/* Keep the button clear of the viewer's own toolbar */
+.project-modal-media.is-viewer .project-modal-media-badge {
+    bottom: calc(46px + 0.75rem);
+}
+
 .project-modal-media-badge {
     position: absolute;
     right: 0.75rem;
@@ -1471,6 +1487,10 @@ h3 {
 
     .project-modal-media {
         height: 240px;
+    }
+
+    .project-modal-media.is-viewer {
+        height: 380px;
     }
 
     .project-modal-body {

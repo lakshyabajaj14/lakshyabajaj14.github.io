@@ -183,10 +183,44 @@ document.addEventListener('DOMContentLoaded', () => {
             ]
         },
         {
+            id: '6dof-arm',
+            title: '6-DoF Robot Arm: Design and Kinematics',
+            category: 'mechanical',
+            featured: true,
+            summary: 'An original six-axis arm taken from CAD to full kinematic analysis: FK, IK, trajectory planning, Jacobian and workspace, with a live 3D model you can drive.',
+            tags: ['Robot Kinematics', 'FK / IK', 'Jacobian Analysis', 'MATLAB', 'Trajectory Planning', 'MDH Parameters', 'CadQuery'],
+            mediaType: 'viewer',
+            mediaSrc: './assets/projects/6dof-arm/viewer/index.html',
+            mediaAlt: 'Interactive 3D model',
+            thumb: './assets/projects/6dof-arm/arm_render.jpg',
+            gallery: [
+                { type: 'viewer', src: './assets/projects/6dof-arm/viewer/index.html', thumb: './assets/projects/6dof-arm/arm_render.jpg', alt: 'Interactive 3D model' },
+                { src: './assets/projects/6dof-arm/mdh_frames.png', alt: 'MDH frames on every link' },
+                { src: './assets/projects/6dof-arm/ik_solutions.png', alt: 'Inverse kinematics solutions for three target poses' },
+                { src: './assets/projects/6dof-arm/path_snapshots.png', alt: 'Arm tracing a circle, square and sine curve in MATLAB' },
+                { src: './assets/projects/6dof-arm/workspace_3d.jpg', alt: 'Reachable workspace from 50,000 sampled configurations' }
+            ],
+            descriptionParagraphs: [
+                'An original 8-link, six-axis arm with a spherical wrist and a reach of about 1.1 m, designed and analysed for my robot kinematics class (MFET 348). In the 3D model above, run a path, move the joints, or switch on the link frames and workspace.',
+                'CAD: I fixed the frames and dimensions first, then each link was modelled in its own modified DH frame, so the meshes drop straight into MATLAB with no extra transforms. The parts are scripted in CadQuery, with AI assistance on the code.',
+                'Forward and inverse kinematics: the MATLAB rigidBodyTree model matches the hand-multiplied MDH chain. Numerical IK reaches three different target poses within the joint limits, with position errors below 0.0000001 mm.',
+                'Jacobian analysis: I used the 6x6 Jacobian to get tool velocity from joint rates and joint torques from a tool load, then confirmed both with finite differences, moment balances and a power check. It also exposed the wrist and elbow singularities, where the rank drops from 6 to 5.',
+                'Trajectories and workspace: the tool follows a circle, a square and a sine curve with quintic time scaling, staying inside every joint limit. A 50,000-sample Monte Carlo study shows the paths sit well inside the reachable workspace.'
+            ],
+            actions: [
+                {
+                    label: 'Full Project Report (PDF)',
+                    url: './assets/projects/6dof-arm/6dof_arm_report.pdf',
+                    icon: 'fas fa-file-pdf',
+                    type: 'pdf',
+                    btnClass: 'primary'
+                }
+            ]
+        },
+        {
             id: 'little-blazer-engine',
             title: 'Little Blazer Engine',
             category: 'mechanical',
-            featured: true,
             summary: 'A full CAD model of a flame-licker engine in Siemens NX: every part modelled, grouped into sub-assemblies, then built into the final assembly.',
             tags: ['Siemens NX', 'Assembly Modelling', 'Sub-assemblies', 'Fasteners'],
             mediaType: 'image',
@@ -410,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
             video.autoplay = true;
             video.playsInline = true;
             lightboxContent.appendChild(video);
-        } else if (type === 'pdf' || type === 'cad' || type === 'iframe') {
+        } else if (type === 'pdf' || type === 'cad' || type === 'iframe' || type === 'viewer') {
             const iframe = document.createElement('iframe');
             iframe.src = url;
             iframe.title = title;
@@ -475,6 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const showModalMedia = (project, media) => {
         projectModalMedia.innerHTML = '';
+        projectModalMedia.classList.toggle('is-viewer', media.type === 'viewer');
         let mediaEl;
         if (media.type === 'video') {
             mediaEl = document.createElement('video');
@@ -483,6 +518,10 @@ document.addEventListener('DOMContentLoaded', () => {
             mediaEl.loop = true;
             mediaEl.muted = true;
             mediaEl.playsInline = true;
+        } else if (media.type === 'viewer') {
+            mediaEl = document.createElement('iframe');
+            mediaEl.src = media.src;
+            mediaEl.title = `${project.title} - ${media.alt}`;
         } else {
             mediaEl = document.createElement('img');
             mediaEl.src = media.src;
@@ -526,13 +565,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 thumb.setAttribute('aria-label', `Show ${item.alt}`);
                 thumb.setAttribute('aria-current', String(index === 0));
                 const img = document.createElement('img');
-                img.src = item.src;
+                img.src = item.thumb || item.src;
                 img.alt = '';
                 thumb.appendChild(img);
                 thumb.addEventListener('click', () => {
                     projectModalGallery.querySelectorAll('.gallery-thumb').forEach(t => t.setAttribute('aria-current', 'false'));
                     thumb.setAttribute('aria-current', 'true');
-                    showModalMedia(project, { type: 'image', src: item.src, alt: item.alt });
+                    showModalMedia(project, { type: item.type || 'image', src: item.src, alt: item.alt });
                 });
                 projectModalGallery.appendChild(thumb);
             });
